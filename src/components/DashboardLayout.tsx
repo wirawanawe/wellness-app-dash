@@ -1,0 +1,155 @@
+'use client';
+import React, { useState, useEffect } from 'react';
+import { useSession, signOut } from 'next-auth/react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { LayoutDashboard, Users, UserCog, Building2, Beaker, FileText, Settings, LogOut, AlertCircle } from 'lucide-react';
+import Modal from '@/components/Modal';
+
+const MENU_ITEMS = [
+  { role: 'admin',      path: '/admin/companies', icon: Building2, label: 'Perusahaan' },
+  { role: 'admin',      path: '/admin/doctors',   icon: UserCog,   label: 'Data Dokter' },
+  { role: 'admin',      path: '/admin/employees', icon: Users,     label: 'Data Karyawan' },
+  { role: 'admin',      path: '/admin/settings/ui',  icon: Settings,  label: 'UI Config' },
+  { role: 'admin',      path: '/admin/settings/ads', icon: FileText,    label: 'Manajemen Iklan' },
+  { role: 'admin',      path: '/admin/settings/smtp', icon: Settings,  label: 'SMTP Settings' },
+  { role: 'dokter',     path: '/doctor/patients',    icon: Users,     label: 'Daftar Pasien' },
+  { role: 'dokter',     path: '/doctor/lab-requests', icon: Beaker, label: 'Permintaan Lab' },
+  { role: 'management', path: '/management/reports', icon: LayoutDashboard, label: 'Overview Reports' },
+];
+
+export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+  const { data: session, status } = useSession();
+  const pathname = usePathname();
+  const [showSessionModal, setShowSessionModal] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  useEffect(() => {
+    if (status === 'unauthenticated' && !isLoggingOut) {
+      setShowSessionModal(true);
+    }
+  }, [status, isLoggingOut]);
+
+  if (status === 'loading') {
+    return (
+      <div className="min-h-screen bg-slate-950 flex items-center justify-center">
+        <div className="w-12 h-12 border-4 border-indigo-500/20 border-t-indigo-500 rounded-full animate-spin"></div>
+      </div>
+    );
+  }
+
+  const handleLogout = async () => {
+    setIsLoggingOut(true);
+    await signOut({ callbackUrl: '/login' });
+  };
+
+  const handleRedirectLogin = () => {
+    window.location.href = '/login';
+  };
+  const user = session?.user as any;
+  const role = user?.role as string;
+  const menus = MENU_ITEMS.filter((m) => m.role === role || role === 'admin'); // admin sees all
+
+  return (
+    <div className="min-h-screen flex text-slate-200">
+      {/* Sidebar */}
+      <aside className="w-64 border-r border-slate-800/80 bg-slate-900/50 flex flex-col hidden md:flex">
+        <div className="h-16 flex items-center px-6 border-b border-slate-800/80">
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-indigo-600 flex items-center justify-center mr-3">
+            <span className="text-white font-bold text-lg leading-none">W</span>
+          </div>
+          <span className="font-bold text-white tracking-wide">Wellness</span>
+        </div>
+
+        <div className="flex-1 overflow-y-auto p-4 space-y-6 mt-4">
+          <div>
+            <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3 px-3">
+              {role === 'dokter' ? 'Portal Dokter' : role === 'admin' ? 'Super Admin' : 'Manajemen'}
+            </div>
+            <div className="space-y-1">
+              {menus.filter(m => !m.path.includes('/settings/')).map((item) => (
+                <Link
+                  key={item.path}
+                  href={item.path}
+                  className={`sidebar-link ${pathname.startsWith(item.path) ? 'active' : ''}`}
+                >
+                  <item.icon className="w-4 h-4" />
+                  {item.label}
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          {role === 'admin' && (
+            <div>
+              <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3 px-3">
+                Settings
+              </div>
+              <div className="space-y-1">
+                {menus.filter(m => m.path.includes('/settings/')).map((item) => (
+                  <Link
+                    key={item.path}
+                    href={item.path}
+                    className={`sidebar-link ${pathname.startsWith(item.path) ? 'active' : ''}`}
+                  >
+                    <item.icon className="w-4 h-4" />
+                    {item.label}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="p-4 border-t border-slate-800/80">
+          <div className="flex items-center gap-3 px-3 py-2 mb-2">
+            <div className="w-8 h-8 rounded-full bg-indigo-500/20 text-indigo-400 flex items-center justify-center text-sm font-bold border border-indigo-500/20">
+              {user?.name?.[0]}
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium text-white truncate">{user?.name}</p>
+              <p className="text-xs text-slate-500 capitalize">{role}</p>
+            </div>
+          </div>
+          <button
+            onClick={handleLogout}
+            className="w-full flex items-center justify-center gap-2 py-2 text-sm text-slate-400 hover:text-white transition-colors border border-slate-800 hover:bg-slate-800 rounded-lg"
+          >
+            <LogOut className="w-4 h-4" /> Logout
+          </button>
+        </div>
+      </aside>
+
+      {/* Main Content */}
+      <main className="flex-1 flex flex-col min-w-0">
+        <header className="h-16 border-b border-slate-800/80 bg-slate-900/30 flex items-center px-8 border-l border-transparent">
+          {menus.find(m => pathname.startsWith(m.path))?.label || 'Dashboard'}
+        </header>
+        <div className="flex-1 overflow-y-auto p-8 main-content fade-in">
+          {children}
+        </div>
+      </main>
+
+      <Modal 
+        isOpen={showSessionModal} 
+        onClose={handleRedirectLogin} 
+        title="Sesi Berakhir"
+      >
+        <div className="text-center space-y-4">
+          <div className="w-16 h-16 bg-amber-500/10 text-amber-500 rounded-full flex items-center justify-center mx-auto mb-4 border border-amber-500/20">
+            <AlertCircle className="w-8 h-8" />
+          </div>
+          <p className="text-slate-300">
+            Sesi Anda telah berakhir. Silakan klik OK untuk kembali ke halaman login.
+          </p>
+          <button 
+            onClick={handleRedirectLogin}
+            className="btn-indigo w-full py-3"
+          >
+            OKE
+          </button>
+        </div>
+      </Modal>
+    </div>
+  );
+}

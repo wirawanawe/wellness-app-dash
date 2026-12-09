@@ -73,7 +73,10 @@ export default function DoctorPatientsPage() {
                       }`}>{p.lab_status || 'Belum Ada'}</span>
                     </td>
                     <td className="text-xs">{new Date(p.updated_at).toLocaleDateString('id-ID')}</td>
-                    <td className="text-right pr-4">
+                    <td className="text-right pr-4 space-x-3">
+                      <Link href={`/doctor/chat?patientId=${p.user_id}`} className="text-emerald-400 hover:text-emerald-300 font-medium text-sm">
+                        Chat
+                      </Link>
                       <Link href={`/doctor/programs/${p.user_id}`} className="text-indigo-400 hover:text-indigo-300 font-medium text-sm">
                         {p.status === 'requested' ? 'Buat Program →' : 'Lihat Detail →'}
                       </Link>

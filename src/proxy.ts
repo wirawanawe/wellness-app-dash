@@ -28,14 +28,14 @@ export async function proxy(request: NextRequest) {
     if (role === 'management') return NextResponse.redirect(new URL('/management/reports', request.url));
   }
 
-  // Role protection
+  // Role protection (admin has access to all portal sections)
   if (pathname.startsWith('/admin') && role !== 'admin') {
     return new NextResponse('Forbidden', { status: 403 });
   }
-  if (pathname.startsWith('/doctor') && role !== 'dokter') {
+  if (pathname.startsWith('/doctor') && role !== 'dokter' && role !== 'admin') {
     return new NextResponse('Forbidden', { status: 403 });
   }
-  if (pathname.startsWith('/management') && role !== 'management') {
+  if (pathname.startsWith('/management') && role !== 'management' && role !== 'admin') {
     return new NextResponse('Forbidden', { status: 403 });
   }
 

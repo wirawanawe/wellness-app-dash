@@ -54,4 +54,4 @@ async function handleProxy(request: NextRequest, context: { params: Promise<{ pr
   }
 }
 
-export { handleProxy as GET, handleProxy as POST, handleProxy as PUT, handleProxy as DELETE };
+export { handleProxy as GET, handleProxy as POST, handleProxy as PUT, handleProxy as PATCH, handleProxy as DELETE };

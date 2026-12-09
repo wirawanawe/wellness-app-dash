@@ -1,10 +1,11 @@
 'use client';
 import DashboardLayout from '@/components/DashboardLayout';
 import { useState, useEffect } from 'react';
-import { Save, Mail, ShieldCheck, Server, AlertCircle, RefreshCw } from 'lucide-react';
+import { Save, Mail, ShieldCheck, Server, AlertCircle, RefreshCw, Terminal, Globe } from 'lucide-react';
 
 export default function SMTPSettingsPage() {
   const [config, setConfig] = useState({
+    mode: 'production' as 'production' | 'local',
     host: '',
     port: '587',
     user: '',
@@ -21,7 +22,13 @@ export default function SMTPSettingsPage() {
     fetch('/api/admin/smtp-settings')
       .then(r => r.json())
       .then(d => {
-        if (d.config) setConfig(d.config);
+        if (d.config) {
+          setConfig(prev => ({
+            ...prev,
+            ...d.config,
+            mode: d.config.mode === 'local' ? 'local' : 'production',
+          }));
+        }
       })
       .finally(() => setLoading(false));
   }, []);
@@ -93,10 +100,72 @@ export default function SMTPSettingsPage() {
         )}
 
         <form onSubmit={handleSubmit} className="space-y-6">
+          {/* Environment Mode Selector */}
+          <div className="glass overflow-hidden shadow-2xl">
+            <div className="p-6 border-b border-white/5 bg-white/5 flex items-center gap-3">
+              <Terminal className="w-5 h-5 text-amber-400" />
+              <h2 className="font-bold text-white uppercase tracking-wider text-xs">Environment Mode</h2>
+            </div>
+            <div className="p-8 space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <button
+                  type="button"
+                  onClick={() => setConfig({ ...config, mode: 'production' })}
+                  className={`p-5 rounded-2xl border text-left transition-all flex items-start gap-4 ${
+                    config.mode === 'production'
+                      ? 'bg-indigo-500/15 border-indigo-500 shadow-lg shadow-indigo-500/10'
+                      : 'bg-slate-900/40 border-slate-800 hover:border-slate-700'
+                  }`}
+                >
+                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${
+                    config.mode === 'production' ? 'bg-indigo-500/20 text-indigo-400' : 'bg-slate-800 text-slate-400'
+                  }`}>
+                    <Globe className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <p className="font-bold text-white text-sm">Production (SMTP Server)</p>
+                    <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+                      Kirim kode OTP dan notifikasi ke email pengguna melalui server SMTP.
+                    </p>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setConfig({ ...config, mode: 'local' })}
+                  className={`p-5 rounded-2xl border text-left transition-all flex items-start gap-4 ${
+                    config.mode === 'local'
+                      ? 'bg-emerald-500/15 border-emerald-500 shadow-lg shadow-emerald-500/10'
+                      : 'bg-slate-900/40 border-slate-800 hover:border-slate-700'
+                  }`}
+                >
+                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${
+                    config.mode === 'local' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slate-800 text-slate-400'
+                  }`}>
+                    <Terminal className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <p className="font-bold text-white text-sm">Lokal (Log Backend)</p>
+                    <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+                      Tidak mengirim email asli. Kode autentikasi / OTP dicetak ke terminal log backend.
+                    </p>
+                  </div>
+                </button>
+              </div>
+
+              {config.mode === 'local' && (
+                <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-xs leading-relaxed">
+                  <b>Mode Lokal Aktif:</b> Setiap permintaan registrasi/OTP akan menampilkan <code>OTP CODE</code> langsung di terminal log server <code>backend</code>. Pengaturan SMTP Production di bawah tetap tersimpan aman untuk dipakai kembali saat produksi.
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className={`space-y-6 transition-opacity ${config.mode === 'local' ? 'opacity-50' : 'opacity-100'}`}>
           <div className="glass overflow-hidden shadow-2xl">
             <div className="p-6 border-b border-white/5 bg-white/5 flex items-center gap-3">
               <Server className="w-5 h-5 text-indigo-400" />
-              <h2 className="font-bold text-white uppercase tracking-wider text-xs">Server Connection</h2>
+              <h2 className="font-bold text-white uppercase tracking-wider text-xs">Server Connection (Production)</h2>
             </div>
             <div className="p-8 grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">
@@ -104,7 +173,7 @@ export default function SMTPSettingsPage() {
                 <input 
                   type="text" placeholder="smtp.gmail.com" className="input-field"
                   value={config.host} onChange={e => setConfig({...config, host: e.target.value})}
-                  required
+                  required={config.mode === 'production'}
                 />
               </div>
               <div className="space-y-2">
@@ -112,7 +181,7 @@ export default function SMTPSettingsPage() {
                 <input 
                   type="text" placeholder="587" className="input-field"
                   value={config.port} onChange={e => setConfig({...config, port: e.target.value})}
-                  required
+                  required={config.mode === 'production'}
                 />
               </div>
             </div>
@@ -121,7 +190,7 @@ export default function SMTPSettingsPage() {
           <div className="glass overflow-hidden shadow-2xl">
             <div className="p-6 border-b border-white/5 bg-white/5 flex items-center gap-3">
               <Mail className="w-5 h-5 text-emerald-400" />
-              <h2 className="font-bold text-white uppercase tracking-wider text-xs">Authentication & Sender</h2>
+              <h2 className="font-bold text-white uppercase tracking-wider text-xs">Authentication & Sender (Production)</h2>
             </div>
             <div className="p-8 grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">
@@ -129,7 +198,7 @@ export default function SMTPSettingsPage() {
                 <input 
                   type="email" placeholder="user@gmail.com" className="input-field"
                   value={config.user} onChange={e => setConfig({...config, user: e.target.value})}
-                  required
+                  required={config.mode === 'production'}
                 />
               </div>
               <div className="space-y-2">
@@ -137,7 +206,7 @@ export default function SMTPSettingsPage() {
                 <input 
                   type="password" placeholder="••••••••••••" className="input-field"
                   value={config.pass} onChange={e => setConfig({...config, pass: e.target.value})}
-                  required
+                  required={config.mode === 'production'}
                 />
               </div>
               <div className="space-y-2">
@@ -155,6 +224,7 @@ export default function SMTPSettingsPage() {
                 />
               </div>
             </div>
+          </div>
           </div>
 
           <div className="flex justify-end gap-4">

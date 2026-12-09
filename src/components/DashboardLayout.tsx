@@ -3,23 +3,27 @@ import React, { useState, useEffect } from 'react';
 import { useSession, signOut } from 'next-auth/react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Users, UserCog, Building2, Beaker, FileText, Settings, LogOut, AlertCircle } from 'lucide-react';
+import { LayoutDashboard, Users, UserCog, UserCheck, Building2, Beaker, FileText, Settings, LogOut, AlertCircle, MessageSquare, Sun, Moon } from 'lucide-react';
 import Modal from '@/components/Modal';
+import { useTheme } from '@/components/ThemeProvider';
 
 const MENU_ITEMS = [
   { role: 'admin',      path: '/admin/companies', icon: Building2, label: 'Perusahaan' },
   { role: 'admin',      path: '/admin/doctors',   icon: UserCog,   label: 'Data Dokter' },
   { role: 'admin',      path: '/admin/employees', icon: Users,     label: 'Data Karyawan' },
+  { role: 'admin',      path: '/admin/users',     icon: UserCheck, label: 'User Aplikasi' },
   { role: 'admin',      path: '/admin/settings/ui',  icon: Settings,  label: 'UI Config' },
   { role: 'admin',      path: '/admin/settings/ads', icon: FileText,    label: 'Manajemen Iklan' },
   { role: 'admin',      path: '/admin/settings/smtp', icon: Settings,  label: 'SMTP Settings' },
   { role: 'dokter',     path: '/doctor/patients',    icon: Users,     label: 'Daftar Pasien' },
   { role: 'dokter',     path: '/doctor/lab-requests', icon: Beaker, label: 'Permintaan Lab' },
+  { role: 'dokter',     path: '/doctor/chat',        icon: MessageSquare, label: 'Chat Pasien' },
   { role: 'management', path: '/management/reports', icon: LayoutDashboard, label: 'Overview Reports' },
 ];
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { data: session, status } = useSession();
+  const { theme, toggleTheme } = useTheme();
   const pathname = usePathname();
   const [showSessionModal, setShowSessionModal] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -54,11 +58,17 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     <div className="min-h-screen flex text-slate-200">
       {/* Sidebar */}
       <aside className="w-64 border-r border-slate-800/80 bg-slate-900/50 flex flex-col hidden md:flex">
-        <div className="h-16 flex items-center px-6 border-b border-slate-800/80">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-indigo-600 flex items-center justify-center mr-3">
-            <span className="text-white font-bold text-lg leading-none">W</span>
+        <div className="min-h-16 py-3 flex items-center gap-2.5 px-4 border-b border-slate-800/80">
+          <div className="bg-white rounded-lg p-1 flex items-center justify-center flex-shrink-0 shadow-sm">
+            <img
+              src="/logo-phc.png"
+              alt="Doctor PHC Indonesia"
+              className="h-8 w-auto object-contain"
+            />
           </div>
-          <span className="font-bold text-white tracking-wide">Wellness</span>
+          <span className="font-bold text-white text-sm leading-tight tracking-wide">
+            Wellness App Dashboard
+          </span>
         </div>
 
         <div className="flex-1 overflow-y-auto p-4 space-y-6 mt-4">
@@ -122,8 +132,28 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
       {/* Main Content */}
       <main className="flex-1 flex flex-col min-w-0">
-        <header className="h-16 border-b border-slate-800/80 bg-slate-900/30 flex items-center px-8 border-l border-transparent">
-          {menus.find(m => pathname.startsWith(m.path))?.label || 'Dashboard'}
+        <header className="h-16 border-b border-slate-800/80 bg-slate-900/30 flex items-center justify-between px-8 border-l border-transparent">
+          <span className="font-semibold text-white">
+            {menus.find(m => pathname.startsWith(m.path))?.label || 'Dashboard'}
+          </span>
+          <button
+            type="button"
+            onClick={toggleTheme}
+            title={theme === 'dark' ? 'Beralih ke Mode Terang' : 'Beralih ke Mode Gelap'}
+            className="theme-toggle-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-800 bg-slate-900/60 text-slate-300 hover:text-white hover:bg-slate-800 transition-all cursor-pointer"
+          >
+            {theme === 'dark' ? (
+              <>
+                <Sun className="w-4 h-4 text-amber-400" />
+                <span>Mode Terang</span>
+              </>
+            ) : (
+              <>
+                <Moon className="w-4 h-4 text-indigo-500" />
+                <span>Mode Gelap</span>
+              </>
+            )}
+          </button>
         </header>
         <div className="flex-1 overflow-y-auto p-8 main-content fade-in">
           {children}

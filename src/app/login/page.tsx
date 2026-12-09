@@ -1,8 +1,11 @@
 'use client';
 import { useState } from 'react';
 import { signIn } from 'next-auth/react';
+import { Sun, Moon } from 'lucide-react';
+import { useTheme } from '@/components/ThemeProvider';
 
 export default function LoginPage() {
+  const { theme, toggleTheme } = useTheme();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -19,6 +22,23 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-6 relative overflow-hidden bg-[#0A0F1E]">
+      <button
+        type="button"
+        onClick={toggleTheme}
+        className="theme-toggle-btn fixed top-6 right-6 z-20 flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-800 bg-slate-900/70 text-slate-300 hover:text-white transition-all cursor-pointer"
+      >
+        {theme === 'dark' ? (
+          <>
+            <Sun className="w-4 h-4 text-amber-400" />
+            <span>Mode Terang</span>
+          </>
+        ) : (
+          <>
+            <Moon className="w-4 h-4 text-indigo-500" />
+            <span>Mode Gelap</span>
+          </>
+        )}
+      </button>
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-indigo-500/10 rounded-full blur-[100px]" />
         <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-emerald-500/10 rounded-full blur-[100px]" />
@@ -26,12 +46,10 @@ export default function LoginPage() {
 
       <div className="w-full max-w-md relative z-10 fade-in">
         <div className="text-center mb-8">
-          <div className="inline-flex w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-indigo-700 items-center justify-center mb-4 shadow-lg shadow-indigo-500/20">
-            <svg className="w-8 h-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-            </svg>
+          <div className="inline-flex bg-white rounded-2xl px-4 py-3 items-center justify-center mb-4 shadow-lg shadow-black/10">
+            <img src="/logo-phc.png" alt="Doctor PHC Indonesia" className="h-12 w-auto object-contain" />
           </div>
-          <h1 className="text-2xl font-bold text-white mb-1">Wellness Dashboard</h1>
+          <h1 className="text-2xl font-bold text-white mb-1">Wellness App Dashboard</h1>
           <p className="text-slate-400 text-sm">Portal Admin &amp; Dokter</p>
         </div>
 

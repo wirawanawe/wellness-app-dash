@@ -6,7 +6,7 @@ import { Providers } from './providers';
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 
 export const metadata: Metadata = {
-  title: 'Wellness Dashboard',
+  title: 'Wellness App Dashboard',
   description: 'Corporate Wellness Program — Admin & Doctor Dashboard',
 };
 
